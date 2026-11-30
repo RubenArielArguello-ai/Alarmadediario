@@ -413,15 +413,31 @@ class DetectorHibrido:
         if recorte.size == 0:
             return 0.0, []
 
-        _, cajas = self.motor.detectar(recorte)
+        # Claude recibe marcada la zona que cambió y decide él si el objeto está
+        # ahí (ver modelo_claude.verifica_zona).
+        verifica_zona = getattr(self.motor, "verifica_zona", False)
+        if verifica_zona:
+            z = self.color.bbox_regiones(ultimo_color, 0, alto, ancho)
+            zona = None if z is None else (z[0] - offset[0], z[1] - offset[1],
+                                           z[2] - offset[0], z[3] - offset[1])
+            _, cajas = self.motor.detectar(recorte, zona=zona)
+        else:
+            _, cajas = self.motor.detectar(recorte)
         for c in cajas:
             c["x1"] += offset[0]; c["x2"] += offset[0]
             c["y1"] += offset[1]; c["y2"] += offset[1]
 
         # El recorte tiene margen, así que puede incluir cosas que ya estaban:
         # en una prueba real, la alarma la disparó un control remoto fuera de la
-        # hoja. Solo cuenta lo que está sobre lo que cambió.
-        validas = [c for c in cajas if self._caja_valida(c, ultimo_color, mascara_roi)]
+        # hoja. Solo cuenta lo que está sobre lo que cambió. Con Claude eso ya
+        # lo decidió él mirando la zona marcada: su caja no tiene precisión de
+        # píxel y este filtro tiraba detecciones correctas (una pila con 0.97).
+        if verifica_zona:
+            validas = cajas
+        else:
+            validas = [c for c in cajas if self._caja_valida(c, ultimo_color, mascara_roi)]
+        if cajas and not validas:
+            print(f"[modelo] descarto {len(cajas)} detección(es): no están sobre lo que cambió")
         conf = max((c["conf"] for c in validas), default=0.0)
         return conf, validas
 
