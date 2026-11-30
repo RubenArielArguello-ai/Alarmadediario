@@ -193,7 +193,14 @@ class DetectorHibrido:
 
     def cargar_modelo(self) -> None:
         if self.usa_modelo:
-            self.motor.cargar()
+            try:
+                self.motor.cargar()
+            except Exception as e:
+                print(f"\n[AVISO MODELO] No se pudo cargar el motor '{getattr(self.motor, 'motor', 'desconocido')}': {e}")
+                print("[AVISO MODELO] Activando automáticamente modo 'solo_color'.")
+                print("               El sistema continuará funcionando con visión por color, movimiento y cámara SRT.\n")
+                self.fusion.modo = Modo.SOLO_COLOR
+                self.cfg["fusion"]["modo"] = "solo_color"
         else:
             print("[modelo] modo solo_color: no cargo ningún modelo")
 

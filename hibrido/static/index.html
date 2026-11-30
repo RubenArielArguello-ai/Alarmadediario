@@ -11,12 +11,31 @@
     --color2: #22d3ee; --ok: #3fb950; --warn: #d29922; --alarma: #f85149;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: var(--bg); color: var(--texto); min-height: 100vh; padding: 20px;
-    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  html, body {
+    height: 100vh;
+    overflow: hidden;
   }
-  .wrap { max-width: 1150px; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+  body {
+    background: var(--bg); color: var(--texto); padding: 16px 24px;
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+  .wrap {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; margin-bottom: 14px; flex-wrap: wrap; flex: none;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   h1 { font-size: 20px; font-weight: 600; }
   .pill {
     padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;
@@ -28,13 +47,74 @@
   .pill.verificando  { background: #1c2c44; color: var(--acento); }
   .pill.descartado   { background: #2b2f36; color: var(--suave); }
   .pill.diario       { background: #3d1416; color: var(--alarma); }
-  .grid { display: grid; grid-template-columns: 1fr 320px; gap: 18px; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  .grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .video-columna {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    height: 100%;
+    overflow: hidden;
+  }
 
   .video-box {
     position: relative; background: #000; border-radius: 10px; overflow: hidden;
-    border: 2px solid var(--borde); aspect-ratio: 16/9;
+    border: 2px solid var(--borde); aspect-ratio: 16/9; max-height: calc(100vh - 160px);
+    width: 100%;
   }
+
+  aside {
+    height: 100%;
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-gutter: stable;
+  }
+  aside::-webkit-scrollbar {
+    width: 6px;
+  }
+  aside::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  aside::-webkit-scrollbar-thumb {
+    background: var(--borde);
+    border-radius: 4px;
+  }
+  aside::-webkit-scrollbar-thumb:hover {
+    background: var(--suave);
+  }
+
+  @media (max-width: 980px) {
+    html, body {
+      height: auto;
+      overflow: auto;
+    }
+    body { padding: 12px; }
+    .wrap { height: auto; }
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    aside {
+      height: auto;
+      overflow-y: visible;
+      display: block;
+    }
+    .panel { margin-bottom: 14px; }
+    .video-columna {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+    }
+  }
+
   .video-box.alarma { border-color: var(--alarma); animation: pulso 1s infinite; }
   @keyframes pulso { 50% { border-color: #7a1f22; } }
   #video, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -110,14 +190,91 @@
   .leyenda { font-size: 11px; color: var(--suave); margin-top: 8px; }
   .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
                margin-right: 4px; vertical-align: -1px; }
+
+  /* --- Controles PTZ (Manual) --- */
+  .ptz-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0;
+  }
+  .ptz-dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 6px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ptz-zoom-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 44px;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ptz-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    border-radius: 8px;
+    background: #212832;
+    border: 1px solid var(--borde);
+    color: var(--texto);
+    cursor: pointer;
+    transition: background .12s, border-color .12s, transform .08s;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  .ptz-btn:hover {
+    background: #2b3543;
+    border-color: var(--acento);
+    color: var(--acento);
+  }
+  .ptz-btn:active, .ptz-btn.activo {
+    background: var(--acento);
+    color: #061018;
+    border-color: var(--acento);
+    transform: scale(0.95);
+  }
+  .ptz-btn.ptz-home {
+    background: #192433;
+    color: var(--acento);
+    font-size: 18px;
+  }
+  .ptz-btn.ptz-zoom {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .ptz-btn.ptz-stop {
+    font-size: 13px;
+    color: var(--alarma);
+    background: #2b1719;
+    border-color: #4a2124;
+  }
+  .ptz-btn.ptz-stop:hover {
+    background: var(--alarma);
+    color: #fff;
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <h1>Alarma de Diario</h1>
-    <span class="pill" id="pill">conectando…</span>
+    <div class="header-left">
+      <h1>Alarma de Diario</h1>
+      <span class="pill" id="pill">conectando…</span>
+    </div>
     <span class="msg" id="modo-actual" style="margin:0"></span>
   </header>
 
@@ -128,7 +285,7 @@
   </div>
 
   <div class="grid">
-    <div>
+    <div class="video-columna">
       <div class="video-box" id="video-box">
         <img id="video" alt="">
         <canvas id="overlay"></canvas>
@@ -204,6 +361,7 @@ a folded newspaper</textarea>
 
       <div class="panel">
         <h2>Medidas en vivo</h2>
+        <div class="fila"><span>Cámara</span><span id="v-cam">—</span></div>
         <div class="fila"><span>Movimiento</span><span id="v-mov">—</span></div>
         <div class="fila"><span>Zona cambiada</span><span id="v-fondo">—</span></div>
         <div class="fila"><span>ΔE de color</span><span id="v-delta">—</span></div>
@@ -213,6 +371,52 @@ a folded newspaper</textarea>
         <div class="fila"><span>Confirmaciones</span><span id="v-confirm">—</span></div>
         <div class="fila"><span>Modelo</span><span id="v-infer">en espera</span></div>
         <div class="fila"><span>Próximo chequeo</span><span id="v-prox">—</span></div>
+      </div>
+
+      <div class="panel">
+        <h2>Cámara</h2>
+        <label>Fuente de captura</label>
+        <select id="cam-preset" onchange="cambiarPresetCamara()">
+          <option value="srt://192.168.10.188:10005">Cámara IP (SRT) — 192.168.10.188:10005</option>
+          <option value="rtmp://192.168.10.188/live/stream0">Cámara IP (RTMP)</option>
+          <option value="rtsp://192.168.10.188:554/live/stream0">Cámara IP (RTSP)</option>
+          <option value="0">Webcam local (0)</option>
+          <option value="otra">Otra dirección…</option>
+        </select>
+        <label>Origen (URL o índice)</label>
+        <input type="text" id="cam-origen" value="srt://192.168.10.188:10005" placeholder="srt://... o 0" oninput="sincronizarInputCamara()">
+        <button class="primario" onclick="aplicarCamara()">Conectar cámara</button>
+        <p class="msg" id="msg-cam">
+          Admite flujos de red SRT, RTMP, RTSP o webcams USB locales.
+        </p>
+      </div>
+
+      <div class="panel" style="border-color:#2d425a">
+        <h2>Control Manual Cámara (PTZ)</h2>
+        <div class="ptz-box">
+          <div class="ptz-dpad">
+            <button class="ptz-btn" data-ptz="left_up" title="Arriba e Izquierda">↖</button>
+            <button class="ptz-btn" data-ptz="up" title="Arriba">▲</button>
+            <button class="ptz-btn" data-ptz="right_up" title="Arriba y Derecha">↗</button>
+            <button class="ptz-btn" data-ptz="left" title="Izquierda">◀</button>
+            <button class="ptz-btn ptz-home" data-ptz="home" title="Posición inicial (Home)">●</button>
+            <button class="ptz-btn" data-ptz="right" title="Derecha">▶</button>
+            <button class="ptz-btn" data-ptz="left_down" title="Abajo e Izquierda">↙</button>
+            <button class="ptz-btn" data-ptz="down" title="Abajo">▼</button>
+            <button class="ptz-btn" data-ptz="right_down" title="Abajo y Derecha">↘</button>
+          </div>
+          <div class="ptz-zoom-col">
+            <span style="font-size:10px;font-weight:700;color:var(--suave);letter-spacing:.05em">ZOOM</span>
+            <button class="ptz-btn ptz-zoom" data-ptz="zoomin" title="Acercar (Zoom In)">+</button>
+            <button class="ptz-btn ptz-zoom" data-ptz="zoomout" title="Alejar (Zoom Out)">−</button>
+            <button class="ptz-btn ptz-stop" data-ptz="stop" title="Detener movimiento">■</button>
+          </div>
+        </div>
+        <label>Velocidad de movimiento <span class="valor" id="l-ptz-vel">5</span></label>
+        <input type="range" id="s-ptz-vel" min="1" max="10" step="1" value="5" oninput="$('l-ptz-vel').textContent=this.value">
+        <p class="msg" id="msg-ptz" style="margin-top:6px">
+          Mantené presionado para mover o hacer zoom continuo. Al soltar se detiene.
+        </p>
       </div>
 
       <div class="panel">
@@ -324,6 +528,15 @@ function conectar() {
 }
 
 function manejar(d) {
+  if (d.tipo === 'espera_camara') {
+    $('placeholder').style.display = 'grid';
+    $('placeholder').textContent = d.mensaje;
+    if (d.camara) {
+      $('v-cam').textContent = 'conectando…';
+      $('v-cam').style.color = 'var(--warn)';
+    }
+    return;
+  }
   if (d.tipo !== 'frame') return;
   $('placeholder').style.display = 'none';
   $('video').src = 'data:image/jpeg;base64,' + d.imagen;
@@ -336,6 +549,18 @@ function manejar(d) {
     : (intervaloActual > 0 ? 'chequeando ahora…' : 'sin pausa');
 
   // --- medidas ---
+  if (d.camara) {
+    if (d.camara.conectado) {
+      const fps = typeof d.camara.fps_reales === 'number' && d.camara.fps_reales > 0
+        ? `${d.camara.fps_reales.toFixed(1)} fps`
+        : 'conectada';
+      $('v-cam').textContent = fps;
+      $('v-cam').style.color = 'var(--ok)';
+    } else {
+      $('v-cam').textContent = 'sin señal';
+      $('v-cam').style.color = 'var(--warn)';
+    }
+  }
   $('v-mov').textContent    = (d.movimiento * 100).toFixed(1) + '%';
   $('v-fondo').textContent  = (d.diferencia_fondo * 100).toFixed(2) + '%';
   $('v-delta').textContent  = d.color_delta_e > 0 ? d.color_delta_e.toFixed(1) : '—';
@@ -559,6 +784,47 @@ function preset(k) {
   guardarObjetivo();
 }
 
+function cambiarPresetCamara() {
+  const v = $('cam-preset').value;
+  if (v !== 'otra') {
+    $('cam-origen').value = v;
+  }
+}
+
+function sincronizarInputCamara() {
+  const v = $('cam-origen').value.trim();
+  const sel = $('cam-preset');
+  let coincide = false;
+  for (let i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === v) {
+      sel.selectedIndex = i;
+      coincide = true;
+      break;
+    }
+  }
+  if (!coincide) sel.value = 'otra';
+}
+
+async function aplicarCamara() {
+  const origen = $('cam-origen').value.trim();
+  $('msg-cam').textContent = 'Conectando cámara…';
+  try {
+    const r = await fetch('/api/camara', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({origen})
+    });
+    const res = await r.json();
+    if (res.ok) {
+      $('msg-cam').textContent = `Conectado a ${res.camara.origen || origen}`;
+    } else {
+      $('msg-cam').textContent = `Error: ${res.error || 'no se pudo conectar'}`;
+    }
+  } catch (err) {
+    $('msg-cam').textContent = 'Error de red al conectar la cámara.';
+  }
+}
+
 async function guardarObjetivo() {
   const nombre  = $('obj-nombre').value.trim();
   const prompts = $('obj-prompts').value.split('\n').map(s => s.trim()).filter(Boolean);
@@ -765,9 +1031,125 @@ fetch('/api/config').then(r => r.json()).then(c => {
   $('obj-nombre').value  = c.modelo.nombre_objeto || 'diario';
   $('tit-objeto').textContent = c.modelo.nombre_objeto || 'el objeto';
   $('obj-prompts').value = (c.modelo.prompts || []).join('\n');
+  const cam = c.camara || {};
+  if ($('cam-origen')) {
+    $('cam-origen').value = cam.origen !== undefined ? cam.origen : (cam.indice || 0);
+    sincronizarInputCamara();
+  }
+  if (cam.ptz && cam.ptz.velocidad_defecto) {
+    if ($('s-ptz-vel')) {
+      $('s-ptz-vel').value = cam.ptz.velocidad_defecto;
+      $('l-ptz-vel').textContent = cam.ptz.velocidad_defecto;
+    }
+  }
   if (c.roi.activa) { puntosRoi = c.roi.puntos; dibujar(); }
 });
 
+// ---------------------------------------------------------------- PTZ Control
+let ptzActivo = null;
+let ptzTiempoInicio = 0;
+let ptzTimerStop = null;
+
+async function enviarPTZ(comando, velocidad) {
+  const vel = velocidad || parseInt($('s-ptz-vel')?.value || 5, 10);
+  try {
+    const res = await fetch('/api/camara/ptz', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ comando, velocidad: vel })
+    });
+    const d = await res.json();
+    if (!d.ok && d.error) {
+      if ($('msg-ptz')) $('msg-ptz').textContent = 'Error PTZ: ' + d.error;
+    }
+  } catch (err) {
+    if ($('msg-ptz')) $('msg-ptz').textContent = 'Error de comunicación PTZ.';
+  }
+}
+
+function iniciarPTZ(cmd, btn) {
+  if (ptzTimerStop) {
+    clearTimeout(ptzTimerStop);
+    ptzTimerStop = null;
+  }
+  if (cmd === 'home') {
+    enviarPTZ('home');
+    if ($('msg-ptz')) $('msg-ptz').textContent = 'Volviendo a posición inicial (Home)…';
+    return;
+  }
+  if (cmd === 'stop') {
+    enviarPTZ('stop');
+    if ($('msg-ptz')) $('msg-ptz').textContent = 'Movimiento detenido.';
+    return;
+  }
+  ptzActivo = cmd;
+  ptzTiempoInicio = Date.now();
+  if (btn) btn.classList.add('activo');
+  enviarPTZ(cmd);
+  if ($('msg-ptz')) $('msg-ptz').textContent = `Moviendo (${cmd})…`;
+}
+
+function detenerPTZ(btn) {
+  if (!ptzActivo) return;
+  const cmd = ptzActivo;
+  ptzActivo = null;
+  if (btn) btn.classList.remove('activo');
+  document.querySelectorAll('.ptz-btn.activo').forEach(b => b.classList.remove('activo'));
+
+  const esZoom = cmd.startsWith('zoom') || cmd === 'in' || cmd === 'out';
+  const cmdStop = esZoom ? 'zoomstop' : 'stop';
+  const duracion = Date.now() - ptzTiempoInicio;
+
+  // En pulsos muy breves (<200ms), dejamos 200ms para permitir un paso mecánico observable
+  const retraso = duracion < 200 ? (200 - duracion) : 0;
+  if (retraso > 0) {
+    ptzTimerStop = setTimeout(() => {
+      enviarPTZ(cmdStop);
+      ptzTimerStop = null;
+      if ($('msg-ptz')) $('msg-ptz').textContent = 'Movimiento completado. Recalibrá zona si cambió el encuadre.';
+    }, retraso);
+  } else {
+    enviarPTZ(cmdStop);
+    if ($('msg-ptz')) $('msg-ptz').textContent = 'Movimiento completado. Recalibrá zona si cambió el encuadre.';
+  }
+}
+
+function setupPTZ() {
+  document.querySelectorAll('.ptz-btn').forEach(btn => {
+    const cmd = btn.dataset.ptz;
+    if (!cmd) return;
+
+    btn.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      iniciarPTZ(cmd, btn);
+    });
+    btn.addEventListener('mouseup', (e) => {
+      e.preventDefault();
+      detenerPTZ(btn);
+    });
+    btn.addEventListener('mouseleave', () => {
+      if (ptzActivo === cmd) detenerPTZ(btn);
+    });
+
+    btn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      iniciarPTZ(cmd, btn);
+    }, { passive: false });
+    btn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      detenerPTZ(btn);
+    });
+    btn.addEventListener('touchcancel', () => {
+      detenerPTZ(btn);
+    });
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (ptzActivo) detenerPTZ();
+  });
+}
+
+setupPTZ();
 conectar();
 </script>
 </body>

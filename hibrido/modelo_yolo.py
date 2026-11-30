@@ -20,14 +20,20 @@ La primera vez baja los pesos (~26 MB) y el codificador de texto CLIP
 
 from __future__ import annotations
 
+import sys
 import threading
 from pathlib import Path
 
 import numpy as np
 
-from modelo import elegir_device
+RAIZ = Path(__file__).resolve().parent
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
 
-RAIZ = Path(__file__).parent
+try:
+    from modelo import elegir_device
+except ImportError:
+    from hibrido.modelo import elegir_device
 ARTICULOS = ("a ", "an ", "the ")
 
 

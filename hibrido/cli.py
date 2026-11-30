@@ -29,9 +29,35 @@ for p in (str(AQUI), str(RAIZ_REPO)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from camara_stream import CamaraStream  # noqa: E402
 from fusion import Fusion  # noqa: E402
 from modelo import config_motor, crear_motor  # noqa: E402
 from validador_color import ValidadorColor  # noqa: E402
+
+
+DEFAULT_FONDO = str(RAIZ_REPO / "data" / "test_samples" / "PHOTO-sindiario.jpg")
+DEFAULT_ACTUAL = str(RAIZ_REPO / "data" / "test_samples" / "PHOTO-diario.jpg")
+
+
+def capturar_desde_camara(origen: str | int, salida: Path) -> str:
+    print(f"[Camara] Capturando cuadro en vivo desde: {origen} (esperando sincronización de flujo)...")
+    cam = CamaraStream(origen=origen, ancho=1280, alto=720, fps_deseado=25)
+    cam.iniciar()
+    frame = None
+    import time
+    for _ in range(30):
+        time.sleep(0.5)
+        ok, f = cam.leer()
+        if ok and f is not None:
+            frame = f
+            break
+    cam.detener()
+    if frame is None:
+        raise RuntimeError(f"No se pudo capturar imagen desde la cámara: {origen}")
+    ruta_guardado = salida / "captura_en_vivo.jpg"
+    cv2.imwrite(str(ruta_guardado), frame)
+    print(f"[Camara] Cuadro guardado en: {ruta_guardado}")
+    return str(ruta_guardado)
 
 
 def cargar(ruta: str):
@@ -44,8 +70,10 @@ def cargar(ruta: str):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--fondo", required=True, help="Foto de la zona vacía")
-    ap.add_argument("--actual", required=True, help="Foto con el posible objeto")
+    ap.add_argument("--fondo", default=DEFAULT_FONDO, help=f"Foto de la zona vacía (default: {DEFAULT_FONDO})")
+    ap.add_argument("--actual", default=DEFAULT_ACTUAL, help=f"Foto con el posible objeto (default: {DEFAULT_ACTUAL})")
+    ap.add_argument("--capturar-actual", action="store_true", help="Captura el cuadro actual directamente desde la cámara IP (SRT/webcam)")
+    ap.add_argument("--camara", type=str, help="Origen de cámara IP o webcam (ej. srt://192.168.10.188:10005)")
     ap.add_argument("--config", default=str(AQUI / "config.json"))
     ap.add_argument("--prompts", nargs="+",
                     help='Qué buscar, en inglés (ej: --prompts "a pencil")')
@@ -58,9 +86,16 @@ def main() -> int:
     ap.add_argument("--salida", default=str(AQUI / "capturas"))
     ap.add_argument("--comparar", action="store_true",
                     help="Corre también el detector original en escala de grises")
+    ap.add_argument("--ver", action="store_true", help="Muestra el resultado en una ventana gráfica de OpenCV")
     args = ap.parse_args()
 
-    cfg = json.loads(Path(args.config).read_text())
+    cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    salida = Path(args.salida)
+    salida.mkdir(parents=True, exist_ok=True)
+
+    if args.capturar_actual:
+        origen_cam = args.camara or cfg.get("camara", {}).get("origen", cfg.get("camara", {}).get("indice", 0))
+        args.actual = capturar_desde_camara(origen_cam, salida)
     if args.sin_modelo:
         cfg["fusion"]["modo"] = "solo_color"
     elif args.modo:
@@ -196,6 +231,12 @@ def main() -> int:
     cv2.imwrite(str(destino), marcado)
     print(f"Imagen marcada: {destino}")
     print("  cian = lo que vio el color, verde = lo que reconoció el modelo\n")
+
+    if args.ver:
+        cv2.imshow("Alarma de Diario - Hibrido", marcado)
+        print("[Visualizador] Presiona cualquier tecla sobre la ventana para cerrar...")
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
 
     return 0 if veredicto.es_diario else 1
 

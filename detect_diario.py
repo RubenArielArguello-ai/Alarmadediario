@@ -145,16 +145,45 @@ def detectar_objeto_nuevo(
     return detectado, ruta_binaria, ruta_marcado, detecciones
 
 
+DEFAULT_FONDO = os.path.join("data", "test_samples", "PHOTO-sindiario.jpg")
+DEFAULT_ACTUAL = os.path.join("data", "test_samples", "PHOTO-diario.jpg")
+
+
+def capturar_frame_camara(origen: str, salida: str) -> str:
+    from hibrido.camara_stream import CamaraStream
+    import time
+    logging.info("[Camara] Capturando cuadro en vivo desde: %s (esperando hasta 15s para sincronizar flujo)...", origen)
+    cam = CamaraStream(origen=origen, ancho=1280, alto=720, fps_deseado=25)
+    cam.iniciar()
+    frame = None
+    for _ in range(30):
+        time.sleep(0.5)
+        ok, f = cam.leer()
+        if ok and f is not None:
+            frame = f
+            break
+    cam.detener()
+    if frame is None:
+        raise RuntimeError(f"No se pudo capturar imagen desde la cámara: {origen}")
+    ruta_guardado = os.path.join(salida, "captura_en_vivo.jpg")
+    cv2.imwrite(ruta_guardado, frame)
+    logging.info("[Camara] Cuadro guardado en: %s", ruta_guardado)
+    return ruta_guardado
+
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Detección por diferencia entre dos imágenes fijas")
-    p.add_argument("--fondo", required=True, help="Ruta a la foto sin el diario (fondo de referencia)")
-    p.add_argument("--actual", required=True, help="Ruta a la foto con posible diario")
+    p.add_argument("--fondo", default=DEFAULT_FONDO, help=f"Ruta a la foto sin el diario (fondo de referencia, default: {DEFAULT_FONDO})")
+    p.add_argument("--actual", default=DEFAULT_ACTUAL, help=f"Ruta a la foto con posible diario (default: {DEFAULT_ACTUAL})")
+    p.add_argument("--capturar-actual", action="store_true", help="Captura el cuadro actual directamente desde la cámara IP (SRT/webcam)")
+    p.add_argument("--camara", default="srt://192.168.10.188:10005", help="Origen de cámara IP o webcam (default: srt://192.168.10.188:10005)")
     p.add_argument("--umbral", type=int, default=DEFAULT_THRESHOLD, help="Umbral de diferencia (default: 30)")
     p.add_argument("--area-minima", type=int, default=DEFAULT_MIN_AREA, help="Área mínima en píxeles (default: 1500)")
     p.add_argument("--salida", default=DEFAULT_OUTPUT_DIR, help="Carpeta de salida (default: capturas)")
     p.add_argument("--verbose", action="store_true", help="Muestra logs adicionales")
     p.add_argument("--save-crops", action="store_true", help="Guarda recortes de cada detección en subcarpeta 'crops'")
     p.add_argument("--save-csv", action="store_true", help="Guarda/adjunta metadatos de detecciones en 'detecciones.csv'")
+    p.add_argument("--ver", action="store_true", help="Muestra las imágenes procesadas en una ventana interactiva")
     return p.parse_args()
 
 
@@ -164,12 +193,25 @@ def main() -> int:
 
     ensure_output_dir(args.salida)
 
+    if args.capturar_actual:
+        try:
+            args.actual = capturar_frame_camara(args.camara, args.salida)
+        except Exception as e:
+            logging.error(str(e))
+            return 2
+
     try:
         logging.info("Cargando foto fondo: %s", args.fondo)
         _, fondo_gris = cargar_y_preparar(args.fondo)
 
         logging.info("Cargando foto actual: %s", args.actual)
         imagen_actual, actual_gris = cargar_y_preparar(args.actual)
+
+        if fondo_gris.shape != actual_gris.shape:
+            logging.info("Ajustando dimensiones de fondo (%dx%d) a la imagen actual (%dx%d)",
+                         fondo_gris.shape[1], fondo_gris.shape[0],
+                         actual_gris.shape[1], actual_gris.shape[0])
+            fondo_gris = cv2.resize(fondo_gris, (actual_gris.shape[1], actual_gris.shape[0]))
     except FileNotFoundError as exc:
         logging.error(str(exc))
         return 2
@@ -202,7 +244,19 @@ def main() -> int:
     logging.info("Imágenes guardadas: %s, %s", ruta_marcado, ruta_binaria)
     if args.save_csv:
         logging.info("CSV guardado: %s", os.path.join(args.salida, "detecciones.csv"))
-    #return 1
+
+    if args.ver:
+        img_marcada = cv2.imread(ruta_marcado)
+        img_binaria = cv2.imread(ruta_binaria)
+        if img_marcada is not None:
+            cv2.imshow("Deteccion - Imagen Marcada", img_marcada)
+        if img_binaria is not None:
+            cv2.imshow("Mascara Binaria - Diferencia", img_binaria)
+        print("\n[Visualizador] Presiona cualquier tecla sobre la ventana para cerrar...")
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
+
+    return 0 if detectado else 1
 
 if __name__ == "__main__":
     raise SystemExit(main())

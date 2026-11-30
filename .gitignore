@@ -253,3 +253,8 @@ credentials/
 *.p12
 *.pfx
 *.key
+
+# Temporary local files and test outputs
+Alarmadediario-main/
+Nueva carpeta/
+harness/salidas_test/
