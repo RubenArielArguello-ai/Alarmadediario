@@ -9,7 +9,7 @@ Arranca en http://localhost:8000 y:
   - registra cada alarma en capturas/detecciones.csv y, si está activo,
     dispara el webhook de n8n que ya usaba el proyecto original
   - si está activo, manda la foto de la alarma por Telegram (notificador_telegram.py):
-    vía el workflow de n8n y, si n8n falla, directo con el bot
+    directo a la API de Telegram con el bot de hibrido/.env
   - la imagen sale de una webcam (OpenCV) o de una cámara Blink (camara_blink.py),
     que saca una foto cada 60 s desde cualquier WiFi
 
