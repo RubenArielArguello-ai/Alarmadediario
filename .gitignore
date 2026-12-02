@@ -259,3 +259,4 @@ credentials/
 # ...salvo las plantillas sin secretos
 !.env.example
 !**/.env.example
+.aider*
