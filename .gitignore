@@ -253,3 +253,7 @@ credentials/
 *.p12
 *.pfx
 *.key
+# ...salvo las plantillas sin secretos
+!.env.example
+!**/.env.example
+.aider*
