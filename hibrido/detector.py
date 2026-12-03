@@ -118,6 +118,12 @@ class DetectorHibrido:
         # Tope de un chequeo: si en este tiempo no se pudo concluir (alguien
         # con la mano encima de la hoja), se abandona hasta el próximo.
         self.max_seg_chequeo = float(cfg_d.get("max_segundos_chequeo", 30))
+        # Para lo que nunca se queda quieto (hacienda, una moto que entra a la
+        # cochera, gente que pasa delante): no se espera a que la escena se
+        # quede quieta ni se recalibra porque cambió mucho la zona. Se le
+        # pregunta al modelo por la imagen tal como está (una vez por imagen,
+        # como siempre) y él decide si lo buscado está. Default: false.
+        self.en_movimiento = bool(cfg_d.get("objetos_en_movimiento", False))
 
         # --- estado interno ---
         self.mascara_roi: np.ndarray | None = None
@@ -656,7 +662,7 @@ class DetectorHibrido:
             movimiento = self._fraccion_distinta(self.frame_anterior, gris)
         self.frame_anterior = gris.copy()
 
-        if movimiento > self.umbral_mov:
+        if movimiento > self.umbral_mov and not self.en_movimiento:
             self.quieto_desde = None
             self.confirmaciones = 0
             self.estado = Estado.MOVIMIENTO
@@ -671,7 +677,8 @@ class DetectorHibrido:
         # Se movió la hoja o la cámara, o el iPhone ajustó la exposición. En una
         # prueba real esto terminó en alarma: el modelo buscó en la hoja entera
         # y encontró "algo". Se espera a que se quede quieta y se recalibra.
-        if self._ultimo_color.cobertura >= self.cobertura_maxima:
+        if (self._ultimo_color.cobertura >= self.cobertura_maxima
+                and not self.en_movimiento):
             if self.quieto_desde is None:
                 self.quieto_desde = ahora
             estable = ahora - self.quieto_desde
@@ -755,7 +762,7 @@ class DetectorHibrido:
             self.quieto_desde = ahora
 
         estable = ahora - self.quieto_desde
-        if estable < self.seg_estabilidad:
+        if estable < self.seg_estabilidad and not self.en_movimiento:
             self.estado = Estado.ESTABILIZANDO
             return self._armar(
                 Estado.ESTABILIZANDO,

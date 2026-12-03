@@ -150,6 +150,8 @@
     "_umbral_movimiento_desc": "Fraccion de pixeles que deben cambiar entre frames para considerar que hay movimiento",
     "segundos_estabilidad": 3.0,
     "_segundos_estabilidad_desc": "La escena debe estar quieta este tiempo antes de correr el modelo",
+    "objetos_en_movimiento": false,
+    "_objetos_en_movimiento_desc": "true para lo que nunca se queda quieto (hacienda, una moto entrando a una cochera con gente que pasa): no espera quietud ni recalibra si cambia mucho la zona; le pregunta al modelo por cada imagen nueva con cambios y el decide. Con Blink cuesta como maximo una consulta por foto.",
     "confirmaciones_necesarias": 2,
     "_confirmaciones_desc": "Veredictos positivos seguidos antes de disparar la alarma",
     "segundos_entre_inferencias": 1.0,
