@@ -9,7 +9,7 @@
     "blink": {
       "nombre": "Oficina",
       "intervalo_s": 60,
-      "_intervalo_nota": "Cada cuantos segundos se le pide una foto. Minimo 60: Blink limita las consultas.",
+      "_intervalo_nota": "Cada cuantos segundos se le pide una foto. Minimo 30: cada foto tarda ~12 s en llegar y Blink limita las consultas seguidas. Si empieza a fallar, volver a 60.",
       "espera_max_s": 60,
       "fallas_para_avisar": 3,
       "_fallas_nota": "Tras esta cantidad de fotos fallidas seguidas avisa por Telegram que la camara no responde.",

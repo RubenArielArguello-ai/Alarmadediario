@@ -35,6 +35,10 @@ import numpy as np
 
 RAIZ = Path(__file__).parent
 RUTA_SESION = RAIZ / ".blink_sesion.json"
+# Intervalo mínimo entre fotos. Cada foto tarda ~12 s en llegar (la cámara
+# la saca, la sube a la nube y se baja), y Blink limita las consultas
+# seguidas: por debajo de 30 s puede rechazarlas o pedir de nuevo el código.
+MINIMO_S = 30
 
 
 class CamaraBlink:
@@ -42,7 +46,7 @@ class CamaraBlink:
 
     def __init__(self, cfg: dict, al_fallar: Callable[[str], None] | None = None):
         self.nombre = cfg.get("nombre", "")
-        self.intervalo = max(60, int(cfg.get("intervalo_s", 60)))
+        self.intervalo = max(MINIMO_S, int(cfg.get("intervalo_s", 60)))
         self.espera_max = int(cfg.get("espera_max_s", 60))
         self.fallas_para_avisar = int(cfg.get("fallas_para_avisar", 3))
         self.al_fallar = al_fallar

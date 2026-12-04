@@ -45,7 +45,7 @@ from fastapi.staticfiles import StaticFiles
 
 from detector import DetectorHibrido, Estado
 from camara_blink import RUTA_SESION as RUTA_SESION_BLINK
-from camara_blink import CamaraBlink
+from camara_blink import CamaraBlink, MINIMO_S as MINIMO_BLINK_S
 from notificador_telegram import NotificadorTelegram
 
 RAIZ = Path(__file__).parent
@@ -174,7 +174,7 @@ class Aplicacion:
         if c.get("tipo") == "blink":
             b = c.get("blink", {})
             return (f"Blink «{b.get('nombre', '')}» · una foto cada "
-                    f"{max(60, int(b.get('intervalo_s', 60)))} s")
+                    f"{max(MINIMO_BLINK_S, int(b.get("intervalo_s", 60)))} s")
         return f"Cámara de la notebook (índice {c.get('indice', 0)})"
 
     def describir_camara(self) -> dict:
