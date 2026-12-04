@@ -33,3 +33,65 @@ genera tu Project Manager desde "Usuarios Activos"). Con eso ya puede empezar a
 trabajar de forma interactiva contra la app -- no hace falta memorizar ningún
 comando.
 <!-- scrum-master-ai:end -->
+🚀 Evolución: integración con Blink y Claude AI
+
+Esta evolución incorpora una arquitectura híbrida que combina procesamiento local con inteligencia artificial en la nube.
+
+Descripción general
+
+El sistema utiliza OpenCV para detectar cambios de color o movimiento en una región de interés. Cuando identifica un cambio relevante, envía un recorte de la imagen a Claude mediante la API de Anthropic para validar si aparece el objeto buscado.
+
+Arquitectura y flujo de trabajo
+
+[Cámara Blink]
+      |
+      | Una fotografía aproximadamente por minuto
+      v
+[OpenCV - Filtro de color y movimiento]
+      |
+      | Sin cambios: no consulta a Claude
+      |
+      | Con cambios relevantes
+      v
+[Claude AI - API de Anthropic]
+      |
+      v
+[Validación del resultado]
+      |
+      v
+[n8n]
+      |
+      v
+[Notificación por Telegram]
+
+Tecnologías utilizadas
+
+* Python: lenguaje principal del backend.
+* OpenCV: procesamiento y análisis de imágenes.
+* Claude API (Anthropic): reconocimiento y validación de objetos.
+* FastAPI y Uvicorn: servidor de la aplicación.
+* BlinkPy: integración con cámaras Blink.
+* Telegram: envío de notificaciones.
+* n8n: automatización de procesos.
+* Docker: ejecución del sistema en contenedores.
+* HTML, CSS y JavaScript: interfaz web.
+
+Pruebas realizadas
+
+En una prueba con cámara Blink se utilizó una pila AA como objeto de búsqueda.
+
+* Sin cambios relevantes no se realizaron consultas a Claude.
+* Cuando apareció un cambio, se envió una fotografía para su análisis.
+* Tiempo de respuesta observado: entre 2,4 y 3 segundos.
+* Claude reconoció la pila con una confianza reportada de 0,97.
+* Un filtro posterior descartó la detección y no se disparó la alarma. Este comportamiento quedó identificado como un punto pendiente de corrección.
+
+Configuración y despliegue
+
+La integración utiliza una clave ANTHROPIC_API_KEY y las credenciales de Telegram configuradas mediante variables de entorno.
+
+El despliegue se realiza mediante Docker Compose. La versión probada por el equipo utilizó una máquina virtual Ubuntu 20.04, con dos núcleos de CPU y 3 GB de RAM, sin GPU.
+
+Estado de esta evolución
+
+La integración con Blink y Claude se encuentra en la rama feature/n8n-blink, asociada al Pull Request #12. Esta versión debe distinguirse de main, que conserva la configuración anterior con OWLv2 por defecto.
