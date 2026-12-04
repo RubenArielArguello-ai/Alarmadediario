@@ -174,7 +174,7 @@ class Aplicacion:
         if c.get("tipo") == "blink":
             b = c.get("blink", {})
             return (f"Blink «{b.get('nombre', '')}» · una foto cada "
-                    f"{max(MINIMO_BLINK_S, int(b.get("intervalo_s", 60)))} s")
+                    f"{max(MINIMO_BLINK_S, int(b.get('intervalo_s', 60)))} s")
         return f"Cámara de la notebook (índice {c.get('indice', 0)})"
 
     def describir_camara(self) -> dict:
