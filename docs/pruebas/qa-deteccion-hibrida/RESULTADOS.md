@@ -1,7 +1,7 @@
 # Resultados de las pruebas — Alarma de Diario
 
 QA: Juan · Pruebas corridas el 04/12/2026 sobre la rama `feature/n8n-blink` (PR #12),
-con `main` integrado. El informe completo, con la instalación, la cámara IP, n8n y los
+con `main` integrado. El informe completo, con la instalación, n8n y los
 hallazgos, está en [`informe_QA_2026-12-04.pdf`](informe_QA_2026-12-04.pdf).
 
 ## Validación física de la entrega
@@ -65,6 +65,8 @@ El [informe de QA del 04/12](informe_QA_2026-12-04.pdf) reúne la evidencia de e
 
 ## 4. Limitaciones
 
+- **Sin prueba con un diario real:** el equipo decidió no hacerla. La detección se validó con
+  objetos reales en la Blink (pila, lápiz y moto), que dispararon la alarma correctamente.
 - **Caso D1:** la imagen es semisintética. La foto corresponde a una alfombra real con la imagen de un diario añadida. En el PDF del 04/12 figura como «diario real».
 - **Objetos parecidos a un diario:** no se probaron revistas, sobres, folletos ni bolsas
   claras. Claude distinguió el diario de un lápiz (D4) y no confundió un rectángulo rayado con

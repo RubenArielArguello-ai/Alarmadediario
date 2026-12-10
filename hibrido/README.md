@@ -635,14 +635,13 @@ contenedores y permití el acceso solo desde un gateway/reverse proxy confiable
 que aplique autenticación y TLS. Este repositorio no incluye ni configura ese
 gateway; no publiques directamente el puerto 8000 ni lo enlaces a `0.0.0.0`.
 
-La implementación híbrida disponible todavía abre la cámara por índice y no
-acepta cámara IP/RTSP/SRT. La integración atribuida a Matías y su documento
-explicativo no aparecen en el código, historial ni ramas remotas disponibles al
-revisar este repositorio. No se agregan dependencias FFmpeg/SRT sin una ruta de
-código que las use. Docker no puede usar esa cámara hasta integrar y verificar
-la implementación real y definir cómo inyectar cualquier credencial como
-secreto de ejecución, sin incluirla en configuración, imagen, argumentos o
-logs.
+**Cámaras soportadas (decisión del equipo, 11/12/2026):** solo dos.
+
+- **App local:** la webcam de la computadora, por índice (`--camara 0`).
+- **VM publicada:** la cámara Blink (`--blink "Oficina"`), una foto cada 30 s o más.
+
+No se usa cámara IP/RTSP/SRT: se sacaron `camara_stream.py` y `ptz_control.py`,
+que no estaban conectados al servidor.
 
 La imagen se puede construir y publicar en el registro que el equipo elija, pero
 esta configuración de Compose no es un despliegue público listo: los endpoints
