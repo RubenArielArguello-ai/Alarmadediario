@@ -93,6 +93,13 @@ class DetectorClaude:
         self.gasto_usd = 0.0
         self.consultas = 0
         self._lock = threading.Lock()   # para el contador de gasto
+        self._con_zona = False          # la imagen de esta consulta trae la zona marcada
+
+    # Claude decide él mismo si el objeto está en lo que cambió (ver detectar):
+    # el detector no le filtra la caja por geometría, porque sus coordenadas no
+    # tienen precisión de píxel y el filtro tiraba detecciones correctas.
+    verifica_zona = True
+    COLOR_ZONA = (255, 0, 255)          # magenta (BGR): no se confunde con la escena
 
     # ------------------------------------------------------------------ carga
     def cargar(self) -> None:
@@ -136,11 +143,19 @@ class DetectorClaude:
         return base64.standard_b64encode(buf.tobytes()).decode("ascii"), escala, w, h
 
     def _pregunta(self, w: int, h: int) -> str:
+        zona = (
+            "La zona donde apareció algo nuevo está marcada con un rectángulo "
+            "magenta. Ese rectángulo lo dibujamos nosotros: no es parte de la "
+            "escena.\n" if self._con_zona else "")
+        donde = (
+            " y está dentro del rectángulo magenta (o mayormente dentro). Si está "
+            "en la imagen pero fuera del rectángulo, ya estaba antes: es false"
+            if self._con_zona else "")
         return (
             f"Objeto buscado: {self.nombre}.\n"
             f"Descripciones: {'; '.join(self.prompts)}.\n"
-            f"La imagen mide {w}x{h} píxeles.\n\n"
-            "- presente: true solo si el objeto buscado está en la imagen. Un "
+            f"La imagen mide {w}x{h} píxeles.\n{zona}\n"
+            f"- presente: true solo si el objeto buscado está en la imagen{donde}. Un "
             "objeto parecido pero distinto (por ejemplo, una birome cuando se "
             "busca un lápiz) es false.\n"
             "- confianza: probabilidad de 0 a 1 de que el objeto buscado esté.\n"
@@ -149,13 +164,28 @@ class DetectorClaude:
             "- descripcion: qué ves, en pocas palabras y en español."
         )
 
-    def detectar(self, frame_bgr: np.ndarray) -> tuple[float, list[dict]]:
+    def detectar(self, frame_bgr: np.ndarray,
+                 zona: tuple[int, int, int, int] | None = None) -> tuple[float, list[dict]]:
         """Recibe un recorte BGR. Devuelve (confianza, [caja]) como los otros
-        motores. Un error de red o de la API se propaga: el server lo registra
-        y el chequeo se reintenta, en vez de tomarlo como "no está"."""
+        motores. `zona` = lo que cambió, en coordenadas del recorte: se dibuja
+        en la imagen que se sube y se pregunta si el objeto está ahí. Un error
+        de red o de la API se propaga: el server lo registra y se espera a la
+        imagen siguiente, en vez de tomarlo como "no está"."""
         if not self.listo:
             return 0.0, []
-        datos, escala, w, h = self._preparar(frame_bgr)
+        self._con_zona = zona is not None
+        imagen = frame_bgr
+        if zona is not None:
+            alto, ancho = frame_bgr.shape[:2]
+            escala = min(1.0, self.resolucion / max(alto, ancho))
+            grosor = max(2, round(3 / escala))      # ~3 px en la imagen que se sube
+            pad = grosor + 4
+            x1, y1, x2, y2 = zona
+            imagen = frame_bgr.copy()
+            cv2.rectangle(imagen, (max(0, x1 - pad), max(0, y1 - pad)),
+                          (min(ancho - 1, x2 + pad), min(alto - 1, y2 + pad)),
+                          self.COLOR_ZONA, grosor)
+        datos, escala, w, h = self._preparar(imagen)
         t0 = time.perf_counter()
         v = self._consultar(datos, w, h)
         demora = time.perf_counter() - t0
