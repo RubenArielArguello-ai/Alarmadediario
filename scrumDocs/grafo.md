@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- Alarmadediario
 
-_Generado automaticamente el 2026-12-10T00:39:44.210Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-10T00:40:39.161Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
