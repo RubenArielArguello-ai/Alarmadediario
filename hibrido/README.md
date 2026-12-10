@@ -1,29 +1,19 @@
 # Alarma de Diario — detector híbrido
 
-Une los dos proyectos en un solo programa: la **diferencia de color en una zona
-vigilada** decide *si apareció algo*, y un **modelo de visión** (YOLO-World u
-OWLv2) decide *si eso es lo que buscamos*. Qué se busca se escribe en la web, en texto libre: un diario sobre la
-alfombra de la entrada, o un lápiz sobre una hoja en un escritorio.
-
-Nada del proyecto original se modificó. `detect_diario.py`, `harness/run_eval.py`
-y el workflow de CI siguen exactamente como los dejó el otro equipo; todo lo
-nuevo vive en esta carpeta.
-
----
+El detector usa OpenCV para encontrar cambios en la zona vigilada y Claude
+para comprobar si el recorte contiene el objeto configurado desde el panel.
 
 ## Instalación
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r hibrido/requirements.txt
-python hibrido/descargar_modelo.py           # OWLv2 (el default): ~620 MB, una sola vez
-python hibrido/descargar_modelo.py --todos   # además YOLO-World: ~375 MB más
+python -m pip install -r hibrido/requirements.txt
+cp -n hibrido/.env.example hibrido/.env
 ```
 
-Los pesos quedan en `hibrido/modelos_yolo/` (YOLO-World y su codificador de
-texto CLIP) y `hibrido/modelos/` (OWLv2), los dos en `.gitignore`: no van al
-repo. Después de bajarlos, todo funciona sin internet.
+Completá `ANTHROPIC_API_KEY` en `hibrido/.env`. Para usar n8n y Telegram,
+seguí el [instructivo de integración](../docs/integracion-telegram.md).
 
 ## Uso
 
@@ -38,8 +28,8 @@ Abrí <http://localhost:8000> y, con la cámara fija:
 1. **Zona a vigilar** → `Dibujar zona`: clic en las 4 esquinas de la hoja (o
    de la alfombra) y `Guardar zona`. Dejala vacía unos segundos: calibra
    solo.
-2. **Qué busca el modelo**: escribí qué buscar **en inglés**, una descripción
-   por línea (`a pencil`), o usá `Preset lápiz` / `Preset diario`, y
+2. **Qué busca el modelo**: escribí qué buscar, una descripción
+   por línea (`lápiz`), o usá `Preset lápiz` / `Preset diario`, y
    `Cambiar objetivo`. Al cambiarlo se hace un chequeo enseguida.
 3. **Frecuencia de chequeo**: por defecto cada 30 s. En 0 chequea sin pausa.
 
@@ -82,7 +72,7 @@ frame de cámara (fija)
      |   ¿cambió algo en la zona respecto de cuando estaba vacía?
      |   si no ve nada, acá se corta y el modelo nunca se despierta
      v
-[3] modelo: OWLv2 local (~0.8 s a 320) o Claude en la nube
+[3] modelo: Claude en la nube
      |   ¿eso que hay ahí es lo que dice el prompt?
      |   recibe SOLO el recorte que marcó el color, no el frame entero
      v
@@ -144,8 +134,8 @@ busca se cambia desde la web, en caliente. Se elige el motor con
 
 | motor | dónde corre | tiempo por consulta* | prompt en español | costo |
 |---|---|---|---|---|
-| **`owlv2`** (default) a 320 | local | ~0.8 s | no | gratis |
-| `claude` | API de Anthropic | a medir con tu clave | **sí** | por consulta |
+| **`owlv2`** (opcional) a 320 | local | ~0.8 s | no | gratis |
+| **`claude` (predeterminado)** | API de Anthropic | a medir con tu clave | **sí** | por consulta |
 | `openrouter` | OpenRouter (Claude, Gemini, GPT…) | a medir con tu clave | **sí** | por consulta |
 | `yolo_world` | local | ~0.6 s | no | gratis |
 

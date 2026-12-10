@@ -17,7 +17,8 @@ python3 -m venv venv
 source venv/bin/activate  # En Windows: venv\Scripts\activate
 
 # Instalar dependencias
-pip install -r requirements.txt
+python -m pip install -r hibrido/requirements.txt
+```
 
 <!-- scrum-master-ai:start -->
 ## Trabajar con Scrum Master AI
@@ -41,11 +42,12 @@ Descripción general
 
 El sistema utiliza OpenCV para detectar cambios de color o movimiento en una región de interés. Cuando identifica un cambio relevante, envía un recorte de la imagen a Claude mediante la API de Anthropic para validar si aparece el objeto buscado.
 
-Arquitectura y flujo de trabajo
+### Arquitectura y flujo de trabajo
 
+```text
 [Cámara Blink]
       |
-      | Una fotografía aproximadamente por minuto
+      | Una consulta de imagen por intervalo configurado
       v
 [OpenCV - Filtro de color y movimiento]
       |
@@ -63,6 +65,7 @@ Arquitectura y flujo de trabajo
       |
       v
 [Notificación por Telegram]
+```
 
 Tecnologías utilizadas
 
@@ -76,7 +79,7 @@ Tecnologías utilizadas
 * Docker: ejecución del sistema en contenedores.
 * HTML, CSS y JavaScript: interfaz web.
 
-Pruebas realizadas
+### Pruebas realizadas
 
 En una prueba con cámara Blink se utilizó una pila AA como objeto de búsqueda.
 
@@ -84,14 +87,14 @@ En una prueba con cámara Blink se utilizó una pila AA como objeto de búsqueda
 * Cuando apareció un cambio, se envió una fotografía para su análisis.
 * Tiempo de respuesta observado: entre 2,4 y 3 segundos.
 * Claude reconoció la pila con una confianza reportada de 0,97.
-* Un filtro posterior descartó la detección y no se disparó la alarma. Este comportamiento quedó identificado como un punto pendiente de corrección.
+* En la prueba inicial, un filtro posterior descartó la detección. Se corrigió ese comportamiento y, en la validación posterior, la detección de la pila AA activó la alarma.
+
+La validación física de la entrega dio positivo con un lápiz, una pila AA y una moto de juguete. Los ensayos con diario usaron imágenes sintéticas o semisintéticas. Consultá los [resultados de QA](docs/pruebas/qa-deteccion-hibrida/RESULTADOS.md).
 
 Configuración y despliegue
 
-La integración utiliza una clave ANTHROPIC_API_KEY y las credenciales de Telegram configuradas mediante variables de entorno.
+Configurá `ANTHROPIC_API_KEY` y `N8N_WEBHOOK_URL` en `hibrido/.env`. Consultá el [instructivo de Telegram](docs/integracion-telegram.md) para activar el workflow y configurar el respaldo directo.
 
 El despliegue se realiza mediante Docker Compose. La versión probada por el equipo utilizó una máquina virtual Ubuntu 20.04, con dos núcleos de CPU y 3 GB de RAM, sin GPU.
 
-Estado de esta evolución
-
-La integración con Blink y Claude se encuentra en la rama feature/n8n-blink, asociada al Pull Request #12. Esta versión debe distinguirse de main, que conserva la configuración anterior con OWLv2 por defecto.
+Claude es el motor predeterminado. La [guía del detector](hibrido/README.md) detalla la configuración de las cámaras y el panel.
