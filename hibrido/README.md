@@ -404,12 +404,15 @@ Si en vez de hablar directo con Telegram se quiere usar la API
 texto y las credenciales las tiene esa API. Ojo: esa API también usa el puerto
 8000 por defecto, así que hay que levantarla en otro (`--port 8001`).
 
-### Directo con el bot
+### Vía n8n, con respaldo directo
 
-Cada alarma se manda directo a la API de Telegram con el bot de `hibrido/.env`
-(`sendPhoto` con la foto anotada; `sendMessage` si no hay foto). Ya no pasa por
-n8n: `N8N_WEBHOOK_URL`, si quedó en un `.env` viejo, se ignora. Al arrancar se ve
-`[telegram] activo, directo al chat ...`.
+El camino principal es el workflow de n8n `Webhook a Telegram - enviar-telegram.json`
+(en la raíz del repo). Completar `N8N_WEBHOOK_URL` en `hibrido/.env` con la URL de
+producción de su nodo Webhook (termina en `/webhook/enviar-telegram`). Cada alarma
+le manda `{"mensaje": "<b>...</b> ...", "imagen": "data:image/jpeg;base64,..."}` (texto en HTML,
+foto como data URI) y n8n la reenvía al
+grupo. Si n8n no contesta o responde error, el aviso sale directo con el bot de
+`hibrido/.env`. Al arrancar se ve `[telegram] activo, vía n8n; si falla, directo al chat ...`.
 
 ## Cámara Blink
 
