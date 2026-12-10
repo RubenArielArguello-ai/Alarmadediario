@@ -641,7 +641,8 @@ gateway; no publiques directamente el puerto 8000 ni lo enlaces a `0.0.0.0`.
 - **VM publicada:** la cámara Blink (`--blink "Oficina"`), una foto cada 30 s o más.
 
 No se usa cámara IP/RTSP/SRT: se sacaron `camara_stream.py` y `ptz_control.py`,
-que no estaban conectados al servidor.
+que no estaban conectados al servidor. La cámara IP se probó durante el proyecto;
+sus resultados están en `docs/pruebas/qa-deteccion-hibrida/RESULTADOS.md`.
 
 La imagen se puede construir y publicar en el registro que el equipo elija, pero
 esta configuración de Compose no es un despliegue público listo: los endpoints

@@ -1,7 +1,7 @@
 # Resultados de las pruebas — Alarma de Diario
 
 QA: Juan · Pruebas corridas el 04/12/2026 sobre la rama `feature/n8n-blink` (PR #12),
-con `main` integrado. El informe completo, con la instalación, n8n y los
+con `main` integrado. El informe completo, con la instalación, la cámara IP, n8n y los
 hallazgos, está en [`informe_QA_2026-12-04.pdf`](informe_QA_2026-12-04.pdf).
 
 ## Validación física de la entrega
@@ -58,6 +58,25 @@ Fotos de prueba: `docs/pruebas/hu-01-deteccion-automatica-del-diario/datos/` del
 | H2–H8 | Harness: sombra, objeto rojo, escena con ruido, lápiz, birome, sombra de mano, hoja vacía | — | Según el caso | Igual a lo esperado | ✅ 7/7 |
 | R1 | Blink, zona marcada sobre una pila | pila | Presente | Presente, conf 0.85 | ✅ VP |
 | R2 | Blink, misma foto, zona marcada en un lugar vacío | pila | No presente | No presente, conf 0.05 («la pila está fuera del rectángulo») | ✅ VN |
+
+## 2b. Cámara IP: probada y descartada
+
+Se probó el módulo de cámara IP (`camara_stream.py`, PR #14) el 04/12, sin cámara física:
+un servidor local transmitía un video MJPEG que simulaba la cámara. **No forma parte de la
+versión final:** el equipo decidió usar solo la webcam para la app local y la Blink para la
+VM publicada (11/12/2026). El módulo se sacó del repositorio en el PR #17. Sigue en el
+historial de git.
+
+| ID | Prueba | Esperado | Obtenido | Resultado |
+|---|---|---|---|---|
+| IP1 | Reconoce el tipo de origen | Webcam, SRT o RTSP | `"0"` → webcam; `192.168.0.50:9000` → `srt://…`; `rtsp://` queda igual | ✅ OK |
+| IP2 | Se conecta a un stream y entrega cuadros | Cuadro en pocos segundos | Primer cuadro en 0,2 s (640×360); 598 cuadros sin errores | ✅ OK |
+| IP3 | Los cuadros entran al validador de color | Escena vacía sin cambio; objeto con cambio | 57 cuadros: 1 sin cambio y 56 con el objeto detectado | ✅ OK |
+| IP4 | Cámara inexistente | No se cae; reintenta | Devuelve error y el hilo sigue reintentando | ✅ OK |
+| IP5 | Webcam local fuera de Windows | Abre la webcam | Usa `CAP_DSHOW`, que solo existe en Windows: no abre en Mac ni en la VM Linux | ❌ Falla |
+| IP6 | Integración con el servidor de la alarma | Elegir la cámara IP en el panel | `server.py` no usa el módulo | ❌ Falla |
+
+Las dos fallas quedan sin corregir porque el módulo se descartó.
 
 ## 3. Evidencia
 
