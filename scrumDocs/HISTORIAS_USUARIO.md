@@ -1,6 +1,6 @@
 # Historias de Usuario -- Alarmadediario
 
-_Generado automaticamente el 2026-12-10T00:40:36.460Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-10T00:42:03.601Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: Deteccion automatica del diario
 
