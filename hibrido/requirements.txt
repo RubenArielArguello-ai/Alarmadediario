@@ -1,0 +1,19 @@
+# Alarma de Diario - versión híbrida (color + Claude)
+# Instalar con:  pip install -r hibrido/requirements.txt
+#
+# El validador 2 es Claude (motor "claude" en config.json): no hace falta
+# torch ni modelos locales. Los motores locales (owlv2, yolo_world) se
+# dejaron de usar porque reconocían mal el diario; si alguna vez se
+# quieren probar, instalar aparte torch, transformers y ultralytics.
+
+opencv-python-headless>=4.9.0,<5   # cámara, visión clásica y recortes (sin pantalla)
+numpy>=1.24.0,<2.0.0
+
+fastapi>=0.110.0          # servidor local
+uvicorn[standard]>=0.29.0 # ASGI server + websockets
+requests>=2.31.0          # n8n, Telegram y OpenRouter
+blinkpy>=0.25.0           # cámara Blink como fuente (camara_blink.py); pide Python 3.10+
+
+# Motor "claude": verifica el objeto con la API de Anthropic.
+# Necesita ANTHROPIC_API_KEY en hibrido/.env (o en el entorno del servidor).
+anthropic>=1.15.0
