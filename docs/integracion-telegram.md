@@ -1,53 +1,34 @@
-Alarmadediario — Integración con Telegram
+# Alarmadediario — Integración con Telegram
 
-1. Objetivo
+## Objetivo
+Documentar cómo **Alarmadediario** envía reportes por Telegram a través de **n8n** hacia el grupo **"AlarmaDiario"** cuando el sistema detecta un evento.
 
-Documentar cómo Alarmadediario envía reportes por Telegram cuando el sistema detecta un evento.
+---
 
-2. Funcionamiento
+## Funcionamiento
+La integración conecta el módulo de detección de objetos desarrollado por **Juan** con el flujo de notificaciones en Telegram desarrollado por **Ari** mediante un webhook expuesto en la instancia de **n8n** (`alarmadiario`).
 
-La integración conecta el módulo de detección desarrollado por Juan con las notificaciones de Telegram desarrolladas por Ari.
+### Flujo esperado
+1. **El sistema detecta un evento:** El módulo de detección identifica un objeto.
+2. **Se genera el reporte:** Se construye el reporte con los datos del evento detectado y se envía mediante una petición HTTP `POST` al endpoint expuesto en **n8n**.
+3. **El reporte se envía por Telegram:** **n8n** procesa la solicitud y dispara el mensaje a través de `@AlarmaDiario_bot` hacia el grupo **"AlarmaDiario"**.
+4. **El usuario recibe la notificación:** Los miembros del grupo **"AlarmaDiario"** reciben el reporte en tiempo real.
 
-Flujo esperado:
+---
 
-1. El sistema detecta un evento.
-2. Se genera el reporte.
-3. El reporte se envía por Telegram.
-4. El usuario recibe la notificación.
+## Configuración
 
-3. Configuración
+> **Nota de seguridad:** Por razones de seguridad, no se incluyen tokens, claves ni credenciales reales en este documento.
 
-Ari debe completar:
+### Requisitos para configurar Telegram y n8n
+* Una instancia activa de **n8n Cloud** (`alarmadiario`).
+* El bot de Telegram **`@AlarmaDiario_bot`** creado previamente mediante `@BotFather` (con su correspondiente Bot Token configurado de forma privada).
+* El grupo de Telegram **"AlarmaDiario"** creado, con `@AlarmaDiario_bot` agregado como miembro y con permisos para enviar mensajes.
+* El **Chat ID** del grupo **"AlarmaDiario"**: `8946100407`.
 
-* Requisitos para configurar Telegram.
-* Variables de entorno o archivos de configuración necesarios.
-* Pasos para iniciar la integración.
+### Variables de entorno y archivos de configuración
+En el sistema que detecta los objetos (archivo `.env` o configuración del servidor, tomando como referencia `.env.example`):
 
-No incluir tokens, claves ni credenciales reales.
-
-4. Prueba funcional
-
-Ari debe documentar:
-
-* Cómo realizar una prueba.
-* Qué evento se utilizó.
-* Qué mensaje se recibió en Telegram.
-* Evidencia de la prueba.
-
-5. Archivos y código
-
-Ari debe indicar:
-
-* Archivos o módulos involucrados.
-* Rama, PR o commit donde se encuentra la integración.
-
-6. Errores y solución
-
-Ari debe documentar qué ocurre si Telegram no está disponible o si falla el envío, y cómo verificar el problema.
-
-7. Criterio de aceptación
-
-La documentación está completa cuando permite comprender, configurar y probar la integración, incluye evidencia de un reporte recibido por Telegram y enlaza el código correspondiente.
-
-Responsable de documentación: Ari
-Estado: Pendiente de completar y revisar.
+```env
+N8N_TELEGRAM_WEBHOOK_URL=https://alarmadiario.app.n8n.cloud/webhook/
+N8N_API_KEY=enviar-telegram 
