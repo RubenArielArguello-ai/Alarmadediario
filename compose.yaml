@@ -11,7 +11,7 @@ services:
       # lo publique con login. Nunca 0.0.0.0: el dashboard no tiene login propio.
       - "${ALARMA_IP:-127.0.0.1}:${WEB_PORT:-8000}:8000"
     restart: unless-stopped
-    # Claves (ANTHROPIC_API_KEY, TELEGRAM_*): se leen al
+    # Claves (ANTHROPIC_API_KEY, N8N_WEBHOOK_URL, TELEGRAM_*): se leen al
     # arrancar, no quedan dentro de la imagen.
     env_file:
       - ./hibrido/.env

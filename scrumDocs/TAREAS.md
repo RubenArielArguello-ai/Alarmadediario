@@ -1,6 +1,6 @@
 # Tareas -- Alarmadediario
 
-_Generado automaticamente el 2026-11-04T23:40:47.866Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-10T01:10:56.347Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: Deteccion automatica del diario
 
@@ -145,4 +145,9 @@ La documentacion del proyecto debe mantenerse actualizada y versionada junto con
 
 **Condiciones de aprobación**
 
-_Sin condiciones de aprobación cargadas: pedíselas al Project Manager o al Scrum Master antes de darlo por terminado._
+* El README describe la arquitectura y funcionalidades realmente implementadas.
+* La documentación técnica está actualizada y vinculada al repositorio.
+* Las historias de usuario y tareas reflejan el trabajo realizado por el equipo.
+* Los estados de las tareas coinciden con las evidencias disponibles.
+* Se registran las funcionalidades pendientes y los resultados de las pruebas.
+* Se documentan las decisiones, retrospectiva y cierre del proyecto.
