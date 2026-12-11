@@ -219,10 +219,10 @@
   <section class="section" id="como-funciona">
     <div class="section-head"><span class="num">02</span><h3>Cómo funciona</h3><span class="rule"></span></div>
     <div class="pipeline">
-      <div class="step"><div class="step-num">01</div><h4>Captura</h4><p>Una cámara envía una foto de la zona de la puerta cada minuto.</p></div>
-      <div class="step"><div class="step-num">02</div><h4>Filtro</h4><p>OpenCV detecta si algo cambió en la zona. Si no cambió nada, el proceso termina acá.</p></div>
-      <div class="step"><div class="step-num">03</div><h4>Reconocimiento</h4><p>Si hubo un cambio, se envía el recorte de la imagen a Claude, que confirma si es un diario.</p></div>
-      <div class="step"><div class="step-num">04</div><h4>Aviso</h4><p>Se dispara la alarma, se avisa por Telegram y se guarda la imagen como evidencia.</p></div>
+      <div class="step"><div class="step-num">01</div><h4>Captura</h4><p>La cámara Blink saca una foto de la puerta cada 30 segundos. En la versión local se usa la webcam de la computadora.</p></div>
+      <div class="step"><div class="step-num">02</div><h4>Filtro</h4><p>OpenCV compara la zona marcada con la foto anterior y un validador de color descarta sombras y cambios de luz. Si no apareció nada nuevo, el proceso termina acá.</p></div>
+      <div class="step"><div class="step-num">03</div><h4>Reconocimiento</h4><p>Si apareció algo, se envía el recorte de la imagen a Claude, que confirma si es un diario. Se consulta una sola vez por foto.</p></div>
+      <div class="step"><div class="step-num">04</div><h4>Aviso</h4><p>Se dispara la alarma, n8n manda el aviso con la foto al grupo de Telegram y la imagen queda guardada como evidencia.</p></div>
     </div>
   </section>
 
@@ -233,17 +233,31 @@
       <div class="col-item"><span class="tag">Evidencia</span><h4>Imagen marcada de cada detección</h4><p>Cada detección guarda una imagen con el diario señalado, como prueba de que el sistema funcionó.</p></div>
       <div class="col-item"><span class="tag">Calidad</span><h4>Test harness automatizado</h4><p>Un arnés de pruebas corre el detector sobre imágenes conocidas y mide cuántas veces acierta, para registrar falsos positivos y falsos negativos.</p></div>
       <div class="col-item"><span class="tag">Calidad</span><h4>Integración continua</h4><p>GitHub Actions ejecuta las comprobaciones automáticamente ante cada cambio propuesto en el repositorio.</p></div>
-      <div class="col-item"><span class="tag wip">En desarrollo</span><h4>Notificaciones por Telegram</h4><p>Un flujo en n8n conecta el sistema con Telegram para enviar el aviso como mensaje y como imagen.</p></div>
+      <div class="col-item"><span class="tag">Avisos</span><h4>Notificaciones por Telegram</h4><p>Un flujo en n8n manda cada alarma al grupo de Telegram, con el mensaje y la foto. Si n8n no responde, el aviso sale directo por el bot de Telegram.</p></div>
+      <div class="col-item"><span class="tag">Cámara</span><h4>Cámara Blink y webcam</h4><p>Desde cualquier lugar, la cámara Blink manda una foto cada 30 segundos y avisa si se desconecta. En la versión local se usa la webcam de la computadora.</p></div>
+      <div class="col-item"><span class="tag">Despliegue</span><h4>Funcionando en un servidor</h4><p>Corre en Docker en una máquina virtual y se controla desde un panel web publicado en internet, con usuario y contraseña.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="resultados">
+    <div class="section-head"><span class="num">04</span><h3>Resultados</h3><span class="rule"></span></div>
+    <p class="intro">Pruebas de calidad del 04/12/2026 sobre fotos de cámara, casos sintéticos y la instalación real con la cámara Blink.</p>
+    <div class="problems">
+      <div class="problem"><h4>95 % de aciertos</h4><p>21 de 22 imágenes evaluadas bien: 0 falsas alarmas y 1 diario no reconocido, en un caso sintético.</p></div>
+      <div class="problem"><h4>Unos 2 segundos</h4><p>Claude responde en 1,9 a 2,4 segundos por imagen, con un costo de alrededor de medio centavo de dólar por consulta.</p></div>
+      <div class="problem"><h4>Probado con objetos reales</h4><p>Con la cámara Blink, la alarma sonó al aparecer una pila, un lápiz y una moto de juguete. Las sombras y la zona vacía no la dispararon.</p></div>
     </div>
   </section>
 
   <section class="section" id="tecnologias">
-    <div class="section-head"><span class="num">04</span><h3>Tecnologías</h3><span class="rule"></span></div>
+    <div class="section-head"><span class="num">05</span><h3>Tecnologías</h3><span class="rule"></span></div>
     <div class="stack-grid">
       <div class="chip"><div class="name">Python</div><div class="role">Lenguaje</div></div>
       <div class="chip"><div class="name">OpenCV</div><div class="role">Visión artificial</div></div>
       <div class="chip"><div class="name">NumPy</div><div class="role">Cálculo con imágenes</div></div>
       <div class="chip"><div class="name">Claude</div><div class="role">Reconocimiento con IA</div></div>
+      <div class="chip"><div class="name">Cámara Blink</div><div class="role">Captura de imágenes</div></div>
+      <div class="chip"><div class="name">FastAPI</div><div class="role">Panel web</div></div>
       <div class="chip"><div class="name">n8n</div><div class="role">Automatización</div></div>
       <div class="chip"><div class="name">Telegram</div><div class="role">Notificaciones</div></div>
       <div class="chip"><div class="name">Docker</div><div class="role">Despliegue</div></div>
@@ -252,7 +266,7 @@
   </section>
 
   <section class="section" id="equipo">
-    <div class="section-head"><span class="num">05</span><h3>El equipo</h3><span class="rule"></span></div>
+    <div class="section-head"><span class="num">06</span><h3>El equipo</h3><span class="rule"></span></div>
     <div class="team">
       <div class="member"><h4>Federico Hansen</h4><div class="role">Product Owner</div><p>Define las prioridades del proyecto.</p></div>
       <div class="member"><h4>Ruben Ariel Arguello</h4><div class="role">Scrum Master</div><p>Coordinación del tablero, arnés de pruebas y documentación del alcance.</p></div>
