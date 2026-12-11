@@ -3,6 +3,7 @@ Detector de diario en puerta con open CV y numpy
 Sistema de detección y monitoreo de imágenes con arquitectura modular, **Test Harness automatizado**, integración con **n8n** y soporte para **Agentes de IA**.
 
 ---
+
 ## 🚀 Inicio Rápido para Colaboradores
 
 ### 1. Clonar el repositorio e instalar entorno
