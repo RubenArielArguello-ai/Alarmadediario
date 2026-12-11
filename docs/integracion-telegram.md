@@ -2,7 +2,7 @@
 
 El detector híbrido llama al workflow **Webhook a Telegram** cuando confirma una alarma. Envía un `POST` con `mensaje` en HTML y, si hay una captura, `imagen` como data URI en base64. El workflow reenvía el aviso al grupo AlarmaDiario.
 
-## Configuración
+## Paso 2: Configurar Variables de Entorno (`hibrido/.env`)
 
 1. Importá [el workflow de n8n](../Webhook%20a%20Telegram%20-%20enviar-telegram.json), asigná las credenciales del bot en los nodos de Telegram y seleccioná el chat de destino. El bot debe tener permiso para publicar en ese chat.
 2. Activá el workflow y copiá la URL de producción del nodo Webhook a `N8N_WEBHOOK_URL` en `hibrido/.env`. Usá [`hibrido/.env.example`](../hibrido/.env.example) como referencia.
