@@ -218,27 +218,76 @@ def listar_camaras() -> list[dict]:
     return asyncio.run(_listar())
 
 
-async def foto_nueva(blink, cam, espera_max: int = 60) -> np.ndarray:
-    """Pide una foto y espera a que la miniatura de la nube sea la nueva."""
+# Si la foto no aparece en la nube, se vuelve a pedir: primero 3 veces seguidas
+# con esperas cortas (una foto suele tardar 8-15 s) y después más espaciado,
+# para no insistirle a una cámara que está realmente offline.
+ESPERAS_CORTAS_S = (20, 20, 20)
+CADA_S = 3  # cada cuánto se mira si ya llegó la foto
+
+
+def esperas(espera_max: int = 60) -> list[int]:
+    """Segundos que se espera en cada intento: 20, 20, 20, 40 y espera_max."""
+    largas = [min(40, espera_max), espera_max]
+    return list(ESPERAS_CORTAS_S) + [e for e in largas if e > ESPERAS_CORTAS_S[-1]]
+
+
+async def _pedir_foto(blink, cam, tope: float) -> str | None:
+    """Le pide una foto a la cámara. Devuelve el motivo si Blink la rechazó.
+
+    blinkpy espera la confirmación de la cámara hasta 2 minutos; con una
+    conexión con microcortes (Starlink) eso frena todo. Se espera como mucho
+    `tope` segundos: igual después se mira si la foto llegó a la nube.
+    """
     from blinkpy import api
 
+    try:
+        respuesta = await asyncio.wait_for(cam.snap_picture(), timeout=tope)
+    except asyncio.TimeoutError:
+        return f"no contestó el pedido en {tope:.0f} s"
+    if isinstance(respuesta, dict) and respuesta.get("code") and not respuesta.get("id"):
+        return respuesta.get("message") or f"Blink respondió {respuesta}"
+    if isinstance(respuesta, dict) and respuesta.get("id"):
+        try:
+            await asyncio.wait_for(api.wait_for_command(blink, respuesta), timeout=tope)
+        except asyncio.TimeoutError:
+            pass  # la cámara no confirmó a tiempo; igual puede haber subido la foto
+    return None
+
+
+async def foto_nueva(blink, cam, espera_max: int = 60) -> np.ndarray:
+    """Pide una foto y espera a que la miniatura de la nube sea la nueva."""
     anterior = cam.thumbnail
     t0 = time.time()
-    respuesta = await cam.snap_picture()
-    if isinstance(respuesta, dict) and respuesta.get("code") and not respuesta.get("id"):
-        raise RuntimeError(respuesta.get("message") or f"Blink respondió {respuesta}")
-    if isinstance(respuesta, dict) and respuesta.get("id"):
-        await api.wait_for_command(blink, respuesta)
-
-    while time.time() - t0 < espera_max:
-        await blink.refresh(force=True)
-        if cam.thumbnail and cam.thumbnail != anterior:
+    motivo = ""
+    plan = esperas(espera_max)
+    for intento, espera in enumerate(plan, 1):
+        t_intento = time.time()  # la espera cuenta desde el pedido
+        rechazo = await _pedir_foto(blink, cam, tope=espera / 2)
+        motivo = f" (Blink: {rechazo})" if rechazo else ""
+        llego = False
+        while time.time() - t_intento < espera:
+            try:
+                await asyncio.wait_for(blink.refresh(force=True), timeout=15)
+            except asyncio.TimeoutError:
+                await asyncio.sleep(CADA_S)
+                continue
+            if cam.thumbnail and cam.thumbnail != anterior:
+                llego = True
+                break
+            await asyncio.sleep(CADA_S)
+        if llego:
             break
-        await asyncio.sleep(5)
+        if intento < len(plan):
+            print(f"[blink] intento {intento}: sin foto nueva en {espera} s{motivo}; "
+                  f"la pido de nuevo y espero {plan[intento]} s")
     else:
-        raise RuntimeError(f"en {espera_max} s no llegó una foto nueva (¿cámara offline?)")
+        raise RuntimeError(f"en {time.time() - t0:.0f} s y {len(plan)} pedidos no llegó "
+                           f"una foto nueva{motivo} (¿cámara offline?)")
 
-    r = await cam.get_thumbnail()
+    try:
+        r = await asyncio.wait_for(cam.get_thumbnail(), timeout=20)
+    except asyncio.TimeoutError:
+        raise RuntimeError("la foto está en la nube pero no se pudo bajar en 20 s")
     if not r or r.status != 200:
         raise RuntimeError("no pude bajar la foto")
     datos = np.frombuffer(await r.read(), np.uint8)

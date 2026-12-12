@@ -45,7 +45,7 @@ from fastapi.staticfiles import StaticFiles
 
 from detector import DetectorHibrido, Estado
 from camara_blink import RUTA_SESION as RUTA_SESION_BLINK
-from camara_blink import CamaraBlink, MINIMO_S as MINIMO_BLINK_S
+from camara_blink import CamaraBlink, MINIMO_S as MINIMO_BLINK_S, esperas
 from notificador_telegram import NotificadorTelegram
 
 RAIZ = Path(__file__).parent
@@ -135,7 +135,7 @@ class Aplicacion:
             cam = CamaraBlink(cam_cfg.get("blink", {}), al_fallar=self.telegram.avisar_texto)
             print(f"[camara] esperando la primera foto de la Blink '{cam.nombre}'…")
             try:
-                cam.esperar_primera(timeout=cam.espera_max + 60)
+                cam.esperar_primera(timeout=sum(esperas(cam.espera_max)) + 60)
             except Exception:
                 cam.release()
                 raise
