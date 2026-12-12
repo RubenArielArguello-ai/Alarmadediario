@@ -218,25 +218,57 @@ def listar_camaras() -> list[dict]:
     return asyncio.run(_listar())
 
 
-async def foto_nueva(blink, cam, espera_max: int = 60) -> np.ndarray:
-    """Pide una foto y espera a que la miniatura de la nube sea la nueva."""
+# Si la foto no aparece en la nube, se vuelve a pedir: primero 3 veces seguidas
+# con esperas cortas (una foto suele tardar 8-15 s) y después más espaciado,
+# para no insistirle a una cámara que está realmente offline.
+ESPERAS_CORTAS_S = (20, 20, 20)
+CADA_S = 3  # cada cuánto se mira si ya llegó la foto
+
+
+def esperas(espera_max: int = 60) -> list[int]:
+    """Segundos que se espera en cada intento: 20, 20, 20, 40 y espera_max."""
+    largas = [min(40, espera_max), espera_max]
+    return list(ESPERAS_CORTAS_S) + [e for e in largas if e > ESPERAS_CORTAS_S[-1]]
+
+
+async def _pedir_foto(blink, cam) -> str | None:
+    """Le pide una foto a la cámara. Devuelve el motivo si Blink la rechazó."""
     from blinkpy import api
 
-    anterior = cam.thumbnail
-    t0 = time.time()
     respuesta = await cam.snap_picture()
     if isinstance(respuesta, dict) and respuesta.get("code") and not respuesta.get("id"):
-        raise RuntimeError(respuesta.get("message") or f"Blink respondió {respuesta}")
+        return respuesta.get("message") or f"Blink respondió {respuesta}"
     if isinstance(respuesta, dict) and respuesta.get("id"):
         await api.wait_for_command(blink, respuesta)
+    return None
 
-    while time.time() - t0 < espera_max:
-        await blink.refresh(force=True)
-        if cam.thumbnail and cam.thumbnail != anterior:
+
+async def foto_nueva(blink, cam, espera_max: int = 60) -> np.ndarray:
+    """Pide una foto y espera a que la miniatura de la nube sea la nueva."""
+    anterior = cam.thumbnail
+    t0 = time.time()
+    motivo = ""
+    plan = esperas(espera_max)
+    for intento, espera in enumerate(plan, 1):
+        rechazo = await _pedir_foto(blink, cam)
+        if rechazo:
+            motivo = f" (Blink: {rechazo})"
+        t_intento = time.time()
+        llego = False
+        while time.time() - t_intento < espera:
+            await blink.refresh(force=True)
+            if cam.thumbnail and cam.thumbnail != anterior:
+                llego = True
+                break
+            await asyncio.sleep(CADA_S)
+        if llego:
             break
-        await asyncio.sleep(5)
+        if intento < len(plan):
+            print(f"[blink] intento {intento}: sin foto nueva en {espera} s{motivo}; "
+                  f"la pido de nuevo y espero {plan[intento]} s")
     else:
-        raise RuntimeError(f"en {espera_max} s no llegó una foto nueva (¿cámara offline?)")
+        raise RuntimeError(f"en {time.time() - t0:.0f} s y {len(plan)} pedidos no llegó "
+                           f"una foto nueva{motivo} (¿cámara offline?)")
 
     r = await cam.get_thumbnail()
     if not r or r.status != 200:
