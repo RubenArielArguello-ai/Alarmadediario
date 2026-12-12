@@ -10,7 +10,7 @@
             "detectado": false,
             "acierto": true,
             "estado": "OK",
-            "resultado": "(False, 'capturas/resultado_binaria_20261020_163056.png', 'capturas/resultado_marcado_20261020_163056.jpg', [])"
+            "resultado": "(False, 'capturas/resultado_binaria_20261212_163042.png', 'capturas/resultado_marcado_20261212_163042.jpg', [])"
         },
         {
             "imagen": "PHOTO-diario.jpg",
@@ -19,7 +19,7 @@
             "detectado": true,
             "acierto": true,
             "estado": "OK",
-            "resultado": "(True, 'capturas/resultado_binaria_20261020_163056.png', 'capturas/resultado_marcado_20261020_163056.jpg', [{'area': 14657, 'x': 623, 'y': 452, 'w': 476, 'h': 136, 'crop': '', 'source_image': ''}, {'area': 43483, 'x': 651, 'y': 343, 'w': 461, 'h': 209, 'crop': '', 'source_image': ''}])"
+            "resultado": "(True, 'capturas/resultado_binaria_20261212_163042.png', 'capturas/resultado_marcado_20261212_163042.jpg', [{'area': 14664, 'x': 623, 'y': 452, 'w': 476, 'h': 136, 'crop': '', 'source_image': ''}, {'area': 43480, 'x': 651, 'y': 344, 'w': 461, 'h': 208, 'crop': '', 'source_image': ''}])"
         }
     ]
 }
